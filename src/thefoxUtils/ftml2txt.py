@@ -25,36 +25,61 @@ def main():
     dev = ''
     if args.output:
         dev = args.output
-    for ftml_filename in args.file:
-        # Parse FTML data
-        ftml_data = FTML()
-        ftml_data.parse(ftml_filename)
 
-        # Construct output filename
-        (base_filename, ext) = os.path.splitext(ftml_filename)
+    # Write HTML index
+    html_start = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+</head>
+<body>
+"""
 
-        # Write plain text file
-        text_filename = f'{dev}/txt/{base_filename}.txt'
-        with open(text_filename, 'w', encoding='utf-8') as text_file:
-            text = ftml_data.text()
-            text_file.write(text)
+    html_end = """</body>
+</html>
+"""
 
-        # Write HTML file
-        html_filename = f'{dev}/web/{base_filename}.html'
-        with open(html_filename, 'w', encoding='utf-8') as html_file:
-            html = ftml_data.html(args.interpolate)
-            html_file.write(html)
+    index_filename = f'{dev}/web/ftml.html'
+    with open(index_filename, 'w', encoding='utf-8') as index_file:
+        index_file.write(html_start)
 
-        if not args.sample:
-            continue
+        # Process each FTML file
+        print(args.file)
+        for ftml_filename in args.file:
+            # Parse FTML data
+            ftml_data = FTML()
+            ftml_data.parse(ftml_filename)
 
-        # Write SFM file
-        book_filename = book_filenames.pop(0)
-        sfm_filename = f'{dev}/sfm/{book_filename}'
-        with open(sfm_filename, 'w', encoding='utf-8', newline='\r\n') as sfm_file:
-            sfm = ftml_data.sfm(base_filename, book_filename)
-            sfm_file.write(sfm)
+            # Construct output filename
+            (base_filename, ext) = os.path.splitext(ftml_filename)
 
+            # Write plain text file
+            text_filename = f'{dev}/txt/{base_filename}.txt'
+            with open(text_filename, 'w', encoding='utf-8') as text_file:
+                text = ftml_data.text()
+                text_file.write(text)
+
+            # Write HTML file
+            html_filename = f'{base_filename}.html'
+            html_path = f'{dev}/web/{html_filename}'
+            print(f'generate {html_filename}')
+            index_file.write(f'<a href="{html_filename}">{base_filename}</a><br>\n')
+            with open(html_path, 'w', encoding='utf-8') as html_file:
+                html = ftml_data.html(args.interpolate)
+                html_file.write(html)
+
+            if not args.sample:
+                continue
+
+            # Write SFM file
+            book_filename = book_filenames.pop(0)
+            sfm_filename = f'{dev}/sfm/{book_filename}'
+            print(f'generate {ftml_filename} and {sfm_filename}')
+            with open(sfm_filename, 'w', encoding='utf-8', newline='\r\n') as sfm_file:
+                sfm = ftml_data.sfm(base_filename, book_filename)
+                sfm_file.write(sfm)
+
+        index_file.write(html_end)
 
 class FTML:
     """Test data in an FTML file"""
