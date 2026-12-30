@@ -5,13 +5,12 @@ on: [push, pull_request]
 jobs:
   lint:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: 3.x
       - name: Install dependencies
@@ -31,20 +30,22 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]  # "pypy3.10", "graalpy-24.0"
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]  # "pypy3.10", "graalpy-24.0"
         include:
           - os: macos-latest
-            python-version: 3.14
-          - os: windows-latest
-            python-version: 3.14
-
+            python-version: 3.15
+          - os: windows-2025-vs2026
+            python-version: 3.15
+          - os: windows-11-vs2026-arm
+            python-version: 3.15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-          allow-prereleases: true
       - name: Display versions
         run: |
           python -c "import sys; print(sys.version); print(sys.platform); print(sys.prefix)"
